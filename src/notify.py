@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import requests
@@ -42,7 +42,7 @@ def send_event(stage: str, event: str, details: dict[str, Any] | None = None):
     Format is intentionally explicit for quick scanning:
     [INTERNAL][<stage>][<event>]
     """
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    ts = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     header = f"🛰️ **[INTERNAL][{stage.upper()}][{event.upper()}]**"
     body = _fmt_kv(details)
     content = f"{header}\ntimestamp: {ts}\n{body}" if body else f"{header}\ntimestamp: {ts}"
@@ -78,7 +78,7 @@ def send_notification(
     if attempt is not None:
         job_info += f"attempt: {attempt}\n"
 
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    ts = datetime.now(UTC).strftime("%Y-%m-%d %H:%M UTC")
     content = (
         f"🔑 **[INTERNAL][VALIDATOR][{str(event_type).upper()}]**\n"
         f"timestamp: {ts}\n"

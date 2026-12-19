@@ -1,11 +1,11 @@
 """Unit tests for discover.py — no live GitHub calls."""
+import os
 import re
 import sys
-import os
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from src.discover import PATTERNS, _SKIP_PREFIXES
+from src.discover import _SKIP_PREFIXES, PATTERNS
 
 
 class TestPatterns:

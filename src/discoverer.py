@@ -11,7 +11,8 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import discover as discover_module, queue
+from . import discover as discover_module
+from . import queue
 
 # ── Logging setup ─────────────────────────────────────────────────────────────
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs"

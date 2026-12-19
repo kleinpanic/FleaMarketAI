@@ -11,7 +11,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import queue, db, async_wrapper, notify
+from . import async_wrapper, db, notify, queue
 
 # ── Logging setup ─────────────────────────────────────────────────────────────
 LOG_DIR = Path(__file__).resolve().parents[1] / "logs"

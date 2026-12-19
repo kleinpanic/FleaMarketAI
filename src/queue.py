@@ -10,7 +10,6 @@ import logging
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 DB_PATH = Path(__file__).resolve().parents[1] / "db" / "keys.db"
 log = logging.getLogger(__name__)
@@ -24,7 +23,7 @@ class QueueJob:
     key: str  # Decrypted key
     provider: str
     source_url: str
-    source_line: Optional[int]
+    source_line: int | None
     priority: int  # 1 = highest (new find), 5 = normal, 10 = re-check
     created_at: datetime.datetime
     attempts: int
@@ -111,13 +110,18 @@ class KeyEncryption:
             return self._fernet
         
         try:
-            from cryptography.fernet import Fernet
             import base64
             import hashlib
-            
-            # Derive key from env or default
-            key_material = "FleaMarketAI-v2-Local-Key"
-            
+            import os
+
+            from cryptography.fernet import Fernet
+
+            # Derive the encryption key from FLEAMARKET_KEY when set; otherwise
+            # fall back to a deterministic local-only key. The fallback is NOT
+            # secure (anyone with the source can derive it) — set FLEAMARKET_KEY
+            # in production to protect keys at rest.
+            key_material = os.getenv("FLEAMARKET_KEY") or "FleaMarketAI-v2-Local-Key"
+
             key_bytes = hashlib.sha256(key_material.encode()).digest()
             fernet_key = base64.urlsafe_b64encode(key_bytes)
             
@@ -164,7 +168,7 @@ def enqueue(
     key: str,
     provider: str,
     source_url: str,
-    source_line: Optional[int] = None,
+    source_line: int | None = None,
     priority: int = 5
 ) -> bool:
     """Add a key to the validation queue.
@@ -209,7 +213,7 @@ def enqueue(
             return False
 
 
-def dequeue(worker_id: str = "main") -> Optional[QueueJob]:
+def dequeue(worker_id: str = "main") -> QueueJob | None:
     """Get the next job from the queue.
     
     Returns highest priority, oldest job that isn't being processed.

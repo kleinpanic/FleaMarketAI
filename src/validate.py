@@ -13,9 +13,10 @@ Design rules:
 import base64
 import json as _json
 import re
+from pathlib import Path
+
 import requests
 import yaml
-from pathlib import Path
 
 with open(Path(__file__).resolve().parents[1] / "config.yaml") as _cfg_f:
     CONFIG = yaml.safe_load(_cfg_f)
