@@ -1,6 +1,6 @@
 requests>=2.34.2,<3
 PyYAML>=6.0.5,<7
-PyGithub>=2.5,<3
+PyGithub>=2.11.0,<3
 python-dotenv>=1.0,<2
 # Fernet encryption for keys at rest (src/queue.py). Without it, queued keys
 # fall back to base64 obfuscation only.
