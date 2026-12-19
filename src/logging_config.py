@@ -10,17 +10,18 @@ Usage:
 
 import json
 import logging
+import logging.handlers
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 
 class JSONFormatter(logging.Formatter):
     """Format log records as JSON."""
     
     def format(self, record: logging.LogRecord) -> str:
-        log_obj: Dict[str, Any] = {
+        log_obj: dict[str, Any] = {
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "level": record.levelname,
             "logger": record.name,

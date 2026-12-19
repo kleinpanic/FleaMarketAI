@@ -12,11 +12,12 @@
 import os
 import re
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import requests as _requests
 from github import Github
+
 
 def _build_github_client(github_token: str | None):
     """Create a PyGithub client that works across v1/v2 auth styles."""
@@ -98,7 +99,7 @@ _BACKOFF_NOTICE_MIN_INTERVAL_S = 900  # 15 min: avoid channel spam during sustai
 def _load_processed() -> set:
     if not PROCESSED_FILE.is_file():
         return set()
-    with open(PROCESSED_FILE, "r") as f:
+    with open(PROCESSED_FILE) as f:
         return {line.strip() for line in f if line.strip() and not line.startswith("#")}
 
 
@@ -175,12 +176,12 @@ def _notify_backoff(event: str, query: str, seconds: int | None, detail: str = "
     next_retry = "unknown"
     if seconds:
         try:
-            next_retry = datetime.fromtimestamp(int(now + int(seconds)), tz=timezone.utc).replace(microsecond=0).isoformat()
+            next_retry = datetime.fromtimestamp(int(now + int(seconds)), tz=UTC).replace(microsecond=0).isoformat()
         except Exception:
             pass
 
     next_alert_earliest = datetime.fromtimestamp(
-        int(now + _BACKOFF_NOTICE_MIN_INTERVAL_S), tz=timezone.utc
+        int(now + _BACKOFF_NOTICE_MIN_INTERVAL_S), tz=UTC
     ).replace(microsecond=0).isoformat()
 
     content = (
@@ -237,7 +238,7 @@ def _search_github_code(query: str, gh: Github, github_token: str | None = None)
             reset_at = getattr(search_rate, "reset", None)
             backoff_s = None
             if reset_at is not None:
-                backoff_s = int((reset_at - datetime.now(timezone.utc)).total_seconds())
+                backoff_s = int((reset_at - datetime.now(UTC)).total_seconds())
                 if backoff_s < 1:
                     backoff_s = 1
             _notify_backoff("github-search-rate-limit", query, backoff_s, "remaining=0")

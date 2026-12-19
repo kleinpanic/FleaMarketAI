@@ -8,7 +8,6 @@ import asyncio
 import functools
 import logging
 from concurrent.futures import ThreadPoolExecutor
-from typing import Tuple
 
 from . import validate as sync_validate
 from .ratelimit import RateLimiter
@@ -33,7 +32,7 @@ class AsyncValidator:
         self.semaphore = asyncio.Semaphore(max_concurrent)
         self.rate_limiter = RateLimiter(global_rpm=global_rpm)
     
-    async def validate(self, key: str, provider: str) -> Tuple[bool, str]:
+    async def validate(self, key: str, provider: str) -> tuple[bool, str]:
         """Validate a single key with rate limiting."""
         async with self.semaphore:
             return await validate_with_rate_limit(key, provider, self.rate_limiter)
@@ -50,7 +49,7 @@ async def validate_with_rate_limit(
     key: str,
     provider: str,
     rate_limiter: RateLimiter
-) -> Tuple[bool, str]:
+) -> tuple[bool, str]:
     """Validate a key with rate limiting.
     
     Wraps the synchronous validator in async with proper rate limiting.
@@ -98,10 +97,10 @@ async def validate_with_rate_limit(
 
 
 async def validate_batch(
-    keys: list[Tuple[str, str]],
+    keys: list[tuple[str, str]],
     max_concurrent: int = 5,
     global_rpm: int = 30
-) -> list[Tuple[str, str, bool, str]]:
+) -> list[tuple[str, str, bool, str]]:
     """Validate a batch of keys with concurrency control.
     
     Args:
@@ -115,7 +114,7 @@ async def validate_batch(
     rate_limiter = RateLimiter(global_rpm=global_rpm)
     semaphore = asyncio.Semaphore(max_concurrent)
     
-    async def validate_one(key: str, provider: str) -> Tuple[str, str, bool, str]:
+    async def validate_one(key: str, provider: str) -> tuple[str, str, bool, str]:
         async with semaphore:
             is_valid, message = await validate_with_rate_limit(key, provider, rate_limiter)
             return key, provider, is_valid, message

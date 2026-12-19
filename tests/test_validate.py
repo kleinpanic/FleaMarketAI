@@ -1,10 +1,10 @@
 """Unit tests for validate.py — no live API calls."""
-import sys
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from src.validate import _is_placeholder, VALIDATORS
+from src.validate import VALIDATORS, _is_placeholder
 
 
 class TestIsPlaceholder:
@@ -47,6 +47,7 @@ class TestValidatorsRegistered:
 class TestPatternMatching:
     def test_openrouter_sk_pattern(self):
         import re
+
         from src.discover import PATTERNS
         pattern = PATTERNS.get("openrouter")
         assert pattern is not None
@@ -56,6 +57,7 @@ class TestPatternMatching:
 
     def test_openrouter_pub_pattern(self):
         import re
+
         from src.discover import PATTERNS
         pattern = PATTERNS.get("openrouter_pub", PATTERNS.get("openrouter"))
         key = "or_" + "A" * 40
@@ -64,6 +66,7 @@ class TestPatternMatching:
     def test_phase3_patterns(self):
         """Test that all Phase 3 provider patterns match expected keys."""
         import re
+
         from src.discover import PATTERNS
         
         test_keys = {

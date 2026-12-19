@@ -6,7 +6,7 @@ Replaces synchronous validation with async, rate-limited version.
 
 import asyncio
 import logging
-from typing import Callable, Tuple
+from collections.abc import Callable
 
 import aiohttp
 
@@ -42,8 +42,8 @@ class AsyncValidator:
         self,
         key: str,
         provider: str,
-        validate_func: Callable[[str, aiohttp.ClientSession], Tuple[bool, str]]
-    ) -> Tuple[bool, str]:
+        validate_func: Callable[[str, aiohttp.ClientSession], tuple[bool, str]]
+    ) -> tuple[bool, str]:
         """Validate a key with rate limiting and concurrency control.
         
         Args:
@@ -89,7 +89,7 @@ class AsyncValidator:
                     self.rate_limiter.report_success(provider)  # Request completed
                     return False, f"{provider} error: {e.status}"
                     
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 log.warning("Timeout validating %s key", provider)
                 self.rate_limiter.report_failure(provider)
                 return False, f"Timeout validating {provider} key"
@@ -113,7 +113,7 @@ class AsyncValidator:
 
 # Provider-specific async validators
 
-async def validate_openai(key: str, session: aiohttp.ClientSession) -> Tuple[bool, str]:
+async def validate_openai(key: str, session: aiohttp.ClientSession) -> tuple[bool, str]:
     """Validate OpenAI key."""
     url = "https://api.openai.com/v1/models"
     headers = {"Authorization": f"Bearer {key}"}
@@ -129,7 +129,7 @@ async def validate_openai(key: str, session: aiohttp.ClientSession) -> Tuple[boo
             return False, f"HTTP {resp.status}"
 
 
-async def validate_anthropic(key: str, session: aiohttp.ClientSession) -> Tuple[bool, str]:
+async def validate_anthropic(key: str, session: aiohttp.ClientSession) -> tuple[bool, str]:
     """Validate Anthropic key."""
     url = "https://api.anthropic.com/v1/models"
     headers = {
@@ -146,7 +146,7 @@ async def validate_anthropic(key: str, session: aiohttp.ClientSession) -> Tuple[
             return False, f"HTTP {resp.status}"
 
 
-async def validate_groq(key: str, session: aiohttp.ClientSession) -> Tuple[bool, str]:
+async def validate_groq(key: str, session: aiohttp.ClientSession) -> tuple[bool, str]:
     """Validate Groq key."""
     url = "https://api.groq.com/openai/v1/models"
     headers = {"Authorization": f"Bearer {key}"}
@@ -160,7 +160,7 @@ async def validate_groq(key: str, session: aiohttp.ClientSession) -> Tuple[bool,
             return False, f"HTTP {resp.status}"
 
 
-async def validate_gemini(key: str, session: aiohttp.ClientSession) -> Tuple[bool, str]:
+async def validate_gemini(key: str, session: aiohttp.ClientSession) -> tuple[bool, str]:
     """Validate Gemini key."""
     # Gemini uses a different pattern - test with models list
     url = f"https://generativelanguage.googleapis.com/v1beta/models?key={key}"
@@ -183,7 +183,7 @@ ASYNC_VALIDATORS = {
 }
 
 
-async def validate_key(key: str, provider: str, max_retries: int = 2) -> Tuple[bool, str]:
+async def validate_key(key: str, provider: str, max_retries: int = 2) -> tuple[bool, str]:
     """Convenience function to validate a single key.
     
     Usage:

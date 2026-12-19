@@ -7,7 +7,6 @@ import asyncio
 import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, Optional
 
 log = logging.getLogger(__name__)
 
@@ -23,7 +22,7 @@ class ProviderLimits:
 
 
 # Provider-specific limits (conservative defaults)
-DEFAULT_PROVIDER_LIMITS: Dict[str, ProviderLimits] = {
+DEFAULT_PROVIDER_LIMITS: dict[str, ProviderLimits] = {
     "openai": ProviderLimits(requests_per_minute=10, requests_per_hour=200),
     "anthropic": ProviderLimits(requests_per_minute=10, requests_per_hour=150),
     "github": ProviderLimits(requests_per_minute=20, requests_per_hour=1000),
@@ -49,13 +48,13 @@ class RateLimiter:
         self._lock = asyncio.Lock()
         
         # Per-provider tracking
-        self._provider_state: Dict[str, dict] = {}
+        self._provider_state: dict[str, dict] = {}
     
     def _get_provider_limits(self, provider: str) -> ProviderLimits:
         """Get rate limits for a provider."""
         return DEFAULT_PROVIDER_LIMITS.get(provider.lower(), DEFAULT_PROVIDER_LIMITS["default"])
     
-    def _is_circuit_open(self, provider: str) -> Optional[datetime]:
+    def _is_circuit_open(self, provider: str) -> datetime | None:
         """Check if circuit breaker is open for a provider. Returns cooldown expiry if open."""
         state = self._provider_state.get(provider.lower(), {})
         breaker_until = state.get("circuit_breaker_until")

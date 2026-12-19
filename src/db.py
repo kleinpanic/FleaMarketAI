@@ -36,7 +36,7 @@ import hashlib
 import logging
 import sqlite3
 from pathlib import Path
-from typing import Optional, List, Dict, Any
+from typing import Any
 
 DB_PATH = Path(__file__).resolve().parents[1] / "db" / "keys.db"
 log = logging.getLogger(__name__)
@@ -129,7 +129,7 @@ def key_exists(key: str, provider: str) -> bool:
         return cur.fetchone() is not None
 
 
-def get_key_by_hash(key: str, provider: str) -> Optional[Dict[str, Any]]:
+def get_key_by_hash(key: str, provider: str) -> dict[str, Any] | None:
     """Get key record by key hash and provider.
     
     Args:
@@ -153,8 +153,8 @@ def insert_key(
     key: str,
     provider: str,
     source_url: str,
-    source_line: Optional[int] = None
-) -> Optional[int]:
+    source_line: int | None = None
+) -> int | None:
     """Insert a new key into the database.
     
     Args:
@@ -243,8 +243,8 @@ def should_validate(key_id: int) -> bool:
 def record_validation(
     key_id: int,
     is_valid: bool,
-    response_time_ms: Optional[int] = None,
-    error_message: Optional[str] = None
+    response_time_ms: int | None = None,
+    error_message: str | None = None
 ) -> None:
     """Record a validation attempt.
     
@@ -284,7 +284,7 @@ def record_validation(
         conn.commit()
 
 
-def get_key_by_id(key_id: int) -> Optional[Dict[str, Any]]:
+def get_key_by_id(key_id: int) -> dict[str, Any] | None:
     """Get key details by ID."""
     with _connect() as conn:
         cur = conn.execute(
@@ -295,7 +295,7 @@ def get_key_by_id(key_id: int) -> Optional[Dict[str, Any]]:
         return dict(row) if row else None
 
 
-def get_keys_needing_validation(limit: int = 100) -> List[Dict[str, Any]]:
+def get_keys_needing_validation(limit: int = 100) -> list[dict[str, Any]]:
     """Get keys that need validation.
     
     Prioritizes:
@@ -341,7 +341,7 @@ def get_keys_needing_validation(limit: int = 100) -> List[Dict[str, Any]]:
         return pending
 
 
-def get_valid_keys() -> List[Dict[str, Any]]:
+def get_valid_keys() -> list[dict[str, Any]]:
     """Return all currently valid keys."""
     with _connect() as conn:
         cur = conn.execute(
@@ -350,7 +350,7 @@ def get_valid_keys() -> List[Dict[str, Any]]:
         return [dict(row) for row in cur]
 
 
-def get_stats() -> Dict[str, Any]:
+def get_stats() -> dict[str, Any]:
     """Get database statistics."""
     with _connect() as conn:
         # Count by status
