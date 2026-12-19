@@ -4,7 +4,7 @@ PyGithub>=2.5,<3
 python-dotenv>=1.0,<2
 # Fernet encryption for keys at rest (src/queue.py). Without it, queued keys
 # fall back to base64 obfuscation only.
-cryptography>=43,<51
+cryptography>=51.0.1,<52
 # Async HTTP client used by src/async_validate.py.
 aiohttp>=3.10,<4
 # sqlite3 is part of the Python standard library (no pip package).
