@@ -379,8 +379,13 @@ def requeue_stuck_jobs(max_age_minutes: int = 30) -> int:
     Returns:
         Number of jobs re-queued
     """
-    cutoff = (datetime.datetime.utcnow() - 
-              datetime.timedelta(minutes=max_age_minutes)).isoformat()
+    # queue_processing.started_at uses SQLite CURRENT_TIMESTAMP, which stores
+    # "YYYY-MM-DD HH:MM:SS" (space separator). The cutoff must use the same
+    # format: a "T"-separated ISO string compares as greater than any stored
+    # timestamp on the same date (" " < "T"), so isoformat() here marked
+    # every fresh job as stuck and re-queued it on the first pass.
+    cutoff = (datetime.datetime.utcnow() -
+              datetime.timedelta(minutes=max_age_minutes)).strftime("%Y-%m-%d %H:%M:%S")
     
     with _connect() as conn:
         # Find stuck jobs
