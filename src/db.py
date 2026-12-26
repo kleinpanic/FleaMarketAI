@@ -444,10 +444,16 @@ def migrate_v1_to_v2() -> int:
 def upsert_key(provider, api_key, source_url, is_valid=None, validation_msg=None):
     """v1 compatibility: Insert or update a key.
     
-    Note: In v2, we never update existing keys via this method.
-    Use insert_key() for new keys and record_validation() for validation results.
+    New keys are inserted via insert_key(); for keys that already exist,
+    resolve the existing row id so record_validation() still records the
+    outcome. Without this, revalidation results were silently dropped:
+    status never transitioned and validation_count/last_validated never
+    advanced.
     """
     key_id = insert_key(api_key, provider, source_url)
+    if key_id is None:
+        existing = get_key_by_hash(api_key, provider)
+        key_id = existing["id"] if existing else None
     if key_id and is_valid is not None:
         record_validation(key_id, is_valid, error_message=validation_msg)
 
