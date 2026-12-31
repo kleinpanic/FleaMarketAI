@@ -1,5 +1,5 @@
 # Dockerfile for FleaMarket‑AI (host mode optional)
-FROM python:3.11-slim
+FROM python:3.15-slim
 
 # Install system deps (git for repo access, ca‑certificates for https)
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
